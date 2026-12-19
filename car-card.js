@@ -6,7 +6,11 @@ class CarCard extends HTMLElement {
       name: "Car",
       hero: { entity: "sensor.car_battery", label: "Battery" },
       side: { entity: "sensor.car_charge_time", label: "Time left" },
-      pill: { entity: "sensor.car_charging" },
+      pill: {
+        items: [
+          { entity: "sensor.car_charging" },
+        ],
+      },
       cells: [
         { entity: "sensor.car_charge_current", label: "Current" },
         { entity: "number.car_charge_limit", label: "Limit" },
@@ -145,7 +149,7 @@ function templateSlots(config) {
   };
   add("hero", config.hero);
   add("side", config.side);
-  add("pill", config.pill);
+  pillItems(config.pill).forEach((cell, index) => add(`pill.${index}`, cell));
   config.cells.forEach((cell, index) => add(`cells.${index}`, cell));
   return slots;
 }
@@ -245,8 +249,15 @@ function esc(value) {
     .replace(/"/g, "&quot;");
 }
 
-function pillModel(cell, hass, results) {
-  const resolved = resolveCell(cell, hass, results, "pill");
+function pillItems(pill) {
+  if (!pill || typeof pill !== "object") return [];
+  if (Array.isArray(pill.items)) return pill.items.filter((item) => item && typeof item === "object");
+  if (pill.entity || pill.text) return [pill];
+  return [];
+}
+
+function pillModel(cell, hass, results, index) {
+  const resolved = resolveCell(cell, hass, results, `pill.${index}`);
   if (!resolved) return null;
   const label = resolved.unit ? `${resolved.text} ${resolved.unit}` : resolved.text;
   return { ...resolved, label };
@@ -270,12 +281,14 @@ function openTag(model, tag, className) {
 function renderCard(config, hass, results) {
   const hero = config.hero ? resolveCell(config.hero, hass, results, "hero") : null;
   const side = config.side ? resolveCell(config.side, hass, results, "side") : null;
-  const pill = config.pill ? pillModel(config.pill, hass, results) : null;
+  const pills = pillItems(config.pill)
+    .map((cell, index) => pillModel(cell, hass, results, index))
+    .filter(Boolean);
   const cells = config.cells
     .map((cell, index) => resolveCell(cell, hass, results, `cells.${index}`))
     .filter(Boolean);
   const name = config.name ? `<div class="name">${esc(config.name)}</div>` : "<div></div>";
-  const head = (config.name || pill) ? `<div class="head">${name}${pill ? pillHtml(pill) : ""}</div>` : "";
+  const head = (config.name || pills.length) ? `<div class="head">${name}${pills.length ? `<div class="pills">${pills.map(pillHtml).join("")}</div>` : ""}</div>` : "";
   const split = (hero || side) ? `<div class="split${hero && side ? "" : " single"}">${hero ? heroHtml(hero, config.hero) : ""}${side ? sideHtml(side) : ""}</div>` : "";
   const grid = cells.length ? tilesHtml(cells, config.columns) : "";
   if (!head && !split && !grid) {
@@ -337,6 +350,13 @@ const STYLES = `
     justify-content: space-between;
     gap: 12px;
     padding: 14px 16px 0;
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px 14px;
   }
   .name { font-weight: 700; font-size: 1.02rem; }
   .pill {

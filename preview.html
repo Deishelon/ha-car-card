@@ -54,6 +54,7 @@
       "sensor.leaf_soc": { state: "78", attributes: { unit_of_measurement: "%", friendly_name: "Battery" } },
       "sensor.leaf_charge_time": { state: "1 h 24 min", attributes: { friendly_name: "Charge time" } },
       "sensor.leaf_charging_status": { state: "Charging", attributes: { friendly_name: "Charging status" } },
+      "sensor.leaf_plugged": { state: "Plugged in", attributes: {} },
       "sensor.leaf_current": { state: "16", attributes: { unit_of_measurement: "A" } },
       "number.leaf_charge_limit": { state: "80", attributes: { unit_of_measurement: "%" } },
       "sensor.leaf_licence": { state: "142", attributes: { unit_of_measurement: "days" } },
@@ -76,7 +77,12 @@
       name: "Leaf",
       hero: { entity: "sensor.leaf_soc" },
       side: { entity: "sensor.leaf_charge_time", label: "Time left" },
-      pill: { entity: "sensor.leaf_charging_status", color: "var(--success-color)" },
+      pill: {
+        items: [
+          { entity: "sensor.leaf_charging_status", color: "var(--success-color)" },
+          { entity: "sensor.leaf_plugged", color: "var(--primary-color)" },
+        ],
+      },
       cells: [
         { entity: "sensor.leaf_current", label: "Current" },
         { entity: "number.leaf_charge_limit", label: "Limit" },

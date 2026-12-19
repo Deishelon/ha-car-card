@@ -22,9 +22,12 @@ side:
   entity: sensor.leaf_charge_time
   label: Time left
 pill:
-  entity: sensor.leaf_charging_status
-  color: >
-    {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
+  items:
+    - entity: sensor.leaf_charging_status
+      color: >
+        {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
+    - entity: sensor.leaf_plugged
+      color: var(--primary-color)
 cells:
   - entity: sensor.leaf_current
     label: Current
@@ -43,7 +46,7 @@ A block with an `entity` opens that entity's more-info dialog when tapped. Set `
 | `name` | Title on the left of the header. Leave it out to hide the title. |
 | `hero` | Large battery block, with a bar when the value is a number. |
 | `side` | Fact on the right of the battery. |
-| `pill` | Status on the right of the header. Shows the entity state, or `text` when you set it. |
+| `pill` | Status row on the right of the header. `items` is a list, and each item is drawn in order. |
 | `cells` | Grid under the battery. Order is the order in the list. |
 | `columns` | Grid columns. Default `2`. From 1 to 4. With 2 columns, a leftover cell spans the row. |
 
@@ -51,7 +54,7 @@ A block with an `entity` opens that entity's more-info dialog when tapped. Set `
 
 ## Block options
 
-These keys work on `hero`, `side`, `pill`, and every item in `cells`.
+These keys work on `hero`, `side`, every pill item, and every item in `cells`.
 
 | Option | Meaning |
 | --- | --- |
@@ -71,7 +74,7 @@ These keys work on `hero`, `side`, `pill`, and every item in `cells`.
 | `bar` | `false` hides the bar. The bar is hidden on its own when the value is not a number. |
 | `max` | Value that fills the bar. Default `100`. |
 
-The pill uses the same block keys as the other cells. Its label is the entity state, plus the unit when the entity has one. Set `color` to a CSS colour or a template when the colour should follow the state. The dot uses that same colour. With no colour, the pill uses the secondary text colour.
+Each pill item uses those same keys. The label is the entity state, plus the unit when the entity has one. `color` is a CSS colour or a template, and the dot uses it. With no colour, the item uses the secondary text colour. A `pill` with `entity` or `text` and no `items` list is drawn as one item.
 
 ## Templates
 
@@ -90,10 +93,10 @@ side:
   subtext: Time left
   entity: sensor.leaf_charge_time
 pill:
-  entity: sensor.leaf_charging_status
-  text: "{{ states('sensor.leaf_charging_status') | replace('_', ' ') | title }}"
-  color: >
-    {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
+  items:
+    - entity: sensor.leaf_charging_status
+      color: >
+        {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
 cells:
   - entity: sensor.leaf_current
     label: Current
