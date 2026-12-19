@@ -4,8 +4,12 @@ class CarCard extends HTMLElement {
   static getStubConfig() {
     return {
       name: "Car",
-      hero: { entity: "sensor.car_battery", label: "Battery" },
-      side: { entity: "sensor.car_charge_time", label: "Time left" },
+      hero: {
+        main: "sensor.car_battery",
+        extra: [
+          { item: "sensor.car_charge_time", label: "Time left" },
+        ],
+      },
       pill: {
         items: [
           { entity: "sensor.car_charging" },
@@ -26,7 +30,6 @@ class CarCard extends HTMLElement {
       name: config.name ?? "",
       columns: clampColumns(config.columns),
       hero: config.hero || null,
-      side: config.side || null,
       pill: config.pill || null,
       cells: Array.isArray(config.cells) ? config.cells : [],
     };
@@ -147,8 +150,8 @@ function templateSlots(config) {
       }
     }
   };
-  add("hero", config.hero);
-  add("side", config.side);
+  add("hero", mainCell(config.hero));
+  heroExtras(config.hero).forEach((cell, index) => add(`hero.extra.${index}`, extraCell(cell)));
   pillItems(config.pill).forEach((cell, index) => add(`pill.${index}`, cell));
   config.cells.forEach((cell, index) => add(`cells.${index}`, cell));
   return slots;
@@ -249,6 +252,46 @@ function esc(value) {
     .replace(/"/g, "&quot;");
 }
 
+function mainCell(hero) {
+  if (!hero || typeof hero !== "object") return null;
+  if (typeof hero.main === "string") {
+    return {
+      entity: hero.main,
+      text: hero.text,
+      unit: hero.unit,
+      color: hero.color,
+      visibility: hero.visibility,
+      tap_action: hero.tap_action,
+    };
+  }
+  if (hero.main && typeof hero.main === "object") {
+    const main = hero.main;
+    return {
+      ...main,
+      entity: main.entity || main.item || "",
+    };
+  }
+  if (hero.entity || hero.text) return hero;
+  return null;
+}
+
+function heroExtras(hero) {
+  if (!hero || !Array.isArray(hero.extra)) return [];
+  return hero.extra.filter((item) => item && typeof item === "object");
+}
+
+function extraCell(raw) {
+  const item = raw.item;
+  const entity = typeof item === "string" ? item : (item?.entity || raw.entity || "");
+  return {
+    entity,
+    label: raw.label,
+    color: raw.color,
+    visibility: raw.is_visible,
+    tap_action: raw.tap_action,
+  };
+}
+
 function pillItems(pill) {
   if (!pill || typeof pill !== "object") return [];
   if (Array.isArray(pill.items)) return pill.items.filter((item) => item && typeof item === "object");
@@ -279,8 +322,10 @@ function openTag(model, tag, className) {
 }
 
 function renderCard(config, hass, results) {
-  const hero = config.hero ? resolveCell(config.hero, hass, results, "hero") : null;
-  const side = config.side ? resolveCell(config.side, hass, results, "side") : null;
+  const hero = mainCell(config.hero) ? resolveCell(mainCell(config.hero), hass, results, "hero") : null;
+  const extras = heroExtras(config.hero)
+    .map((cell, index) => resolveCell(extraCell(cell), hass, results, `hero.extra.${index}`))
+    .filter(Boolean);
   const pills = pillItems(config.pill)
     .map((cell, index) => pillModel(cell, hass, results, index))
     .filter(Boolean);
@@ -289,10 +334,10 @@ function renderCard(config, hass, results) {
     .filter(Boolean);
   const name = config.name ? `<div class="name">${esc(config.name)}</div>` : "<div></div>";
   const head = (config.name || pills.length) ? `<div class="head">${name}${pills.length ? `<div class="pills">${pills.map(pillHtml).join("")}</div>` : ""}</div>` : "";
-  const split = (hero || side) ? `<div class="split${hero && side ? "" : " single"}">${hero ? heroHtml(hero, config.hero) : ""}${side ? sideHtml(side) : ""}</div>` : "";
+  const split = (hero || extras.length) ? `<div class="split${hero && extras.length ? "" : " single"}">${hero ? heroHtml(hero, config.hero) : ""}${extras.length ? `<div class="extras">${extras.map(sideHtml).join("")}</div>` : ""}</div>` : "";
   const grid = cells.length ? tilesHtml(cells, config.columns) : "";
   if (!head && !split && !grid) {
-    return `<ha-card><div class="empty">Add a hero, side, pill, or cells</div></ha-card>`;
+    return `<ha-card><div class="empty">Add a hero, pill, or cells</div></ha-card>`;
   }
   return `<ha-card>${head}${split}${grid}</ha-card>`;
 }
@@ -303,10 +348,12 @@ function pillHtml(pill) {
 }
 
 function heroHtml(hero, raw) {
-  const max = Number(raw?.max);
+  const main = raw?.main && typeof raw.main === "object" ? raw.main : {};
+  const max = Number(main.max != null ? main.max : raw?.max);
   const scale = Number.isFinite(max) && max > 0 ? max : 100;
   const pct = hero.numeric == null ? 0 : Math.min(100, Math.max(0, (hero.numeric / scale) * 100));
-  const showBar = raw?.bar !== false && hero.numeric != null;
+  const barFlag = main.bar != null ? main.bar : raw?.bar;
+  const showBar = barFlag !== false && hero.numeric != null;
   const barPaint = hero.color ? `background:${esc(hero.color)}` : "";
   const bar = showBar ? `<div class="track"><i style="width:${pct}%;${barPaint}"></i></div>` : "";
   return `${openTag(hero, "button", "hero")}<div class="num">${valueHtml(hero)}</div>${bar}</button>`;
@@ -383,6 +430,11 @@ const STYLES = `
     display: grid;
     grid-template-columns: 1.2fr 1fr;
     align-items: end;
+  }
+  .extras {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
   }
   .split.single { grid-template-columns: 1fr; }
   .hero, .side, .tile, .pill {

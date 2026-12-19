@@ -1,6 +1,6 @@
 # car-card
 
-A small Lovelace card for a car. The name and charging state sit on the top line. The battery is the large number, with one fact beside it. Everything else is a two-column grid.
+A small Lovelace card for a car. The name and status sit on the top line. The battery is the large number, with extra facts beside it. Everything else is a two-column grid.
 
 Each block can read an entity, or you can set the words yourself. `text`, `subtext`, `color`, and `visibility` accept either a plain string or a Home Assistant template.
 
@@ -17,10 +17,14 @@ Settings → Dashboards → Resources → Add:
 type: custom:car-card
 name: Leaf
 hero:
-  entity: sensor.leaf_soc
-side:
-  entity: sensor.leaf_charge_time
-  label: Time left
+  main: sensor.leaf_soc
+  extra:
+    - item: sensor.leaf_charge_time
+      label: Time left
+    - item: sensor.leaf_current
+      label: Current
+      color: var(--primary-color)
+      is_visible: "{{ is_state('sensor.leaf_charging_status', 'charging') }}"
 pill:
   items:
     - entity: sensor.leaf_charging_status
@@ -44,17 +48,27 @@ A block with an `entity` opens that entity's more-info dialog when tapped. Set `
 | Option | Meaning |
 | --- | --- |
 | `name` | Title on the left of the header. Leave it out to hide the title. |
-| `hero` | Large battery block, with a bar when the value is a number. |
-| `side` | Fact on the right of the battery. |
+| `hero` | Large battery block, with a bar when the value is a number. `main` is the battery entity. `extra` is a list of facts drawn to its right. |
 | `pill` | Status row on the right of the header. `items` is a list, and each item is drawn in order. |
 | `cells` | Grid under the battery. Order is the order in the list. |
 | `columns` | Grid columns. Default `2`. From 1 to 4. With 2 columns, a leftover cell spans the row. |
 
-`hero`, `side`, and `pill` can be left out. An empty `cells` list leaves out the grid.
+`hero` and `pill` can be left out. An empty `cells` list leaves out the grid.
+
+`main` may be the entity id, or an object with the block keys below. `bar` and `max` may sit on `hero` or on that object. `false` hides the bar. The bar is hidden on its own when the value is not a number. `max` is the value that fills the bar. Default `100`.
+
+Each entry in `extra` has:
+
+| Option | Meaning |
+| --- | --- |
+| `item` | Entity id. The value is the formatted state. Tapping opens more-info. |
+| `label` | Small line above the value. Without it, the friendly name is used. |
+| `color` | Colour of the value. A CSS colour, or a template. |
+| `is_visible` | `false` hides the fact. A template that renders `false`, `no`, `off`, `0`, `none`, or `hidden` also hides it. Left out, the fact is shown. |
 
 ## Block options
 
-These keys work on `hero`, `side`, every pill item, and every item in `cells`.
+These keys work on `hero.main` when it is an object, every pill item, and every item in `cells`.
 
 | Option | Meaning |
 | --- | --- |
@@ -63,16 +77,9 @@ These keys work on `hero`, `side`, every pill item, and every item in `cells`.
 | `text` | The value. A plain string, or a template. Replaces the entity state. |
 | `subtext` | The small line. A plain string, or a template. Replaces `label`. |
 | `unit` | Drawn after the value. Without it, the entity unit is used, and only when `text` is not set. |
-| `color` | Colour of the value. A CSS colour, or a template that renders one. On the hero it also colours the bar. |
+| `color` | Colour of the value. A CSS colour, or a template that renders one. On the battery it also colours the bar. |
 | `visibility` | `false` hides the block. A template that renders `false`, `no`, `off`, `0`, `none`, or `hidden` also hides it. |
 | `tap_action` | `none` disables more-info. Any other value, or leaving it out, opens more-info when `entity` is set. |
-
-`hero` also has:
-
-| Option | Meaning |
-| --- | --- |
-| `bar` | `false` hides the bar. The bar is hidden on its own when the value is not a number. |
-| `max` | Value that fills the bar. Default `100`. |
 
 Each pill item uses those same keys. The label is the entity state, plus the unit when the entity has one. `color` is a CSS colour or a template, and the dot uses it. With no colour, the item uses the secondary text colour. A `pill` with `entity` or `text` and no `items` list is drawn as one item.
 
@@ -84,14 +91,14 @@ A value is a template when it contains `{{`. The card subscribes to Home Assista
 type: custom:car-card
 name: Leaf
 hero:
-  entity: sensor.leaf_soc
+  main: sensor.leaf_soc
   color: >
     {% set soc = states('sensor.leaf_soc') | float(0) %}
     {{ '#a15c00' if soc < 20 else 'var(--primary-color)' }}
-side:
-  text: "{{ states('sensor.leaf_charge_time') }}"
-  subtext: Time left
-  entity: sensor.leaf_charge_time
+  extra:
+    - item: sensor.leaf_charge_time
+      label: Time left
+      is_visible: "{{ is_state('sensor.leaf_charging_status', 'charging') }}"
 pill:
   items:
     - entity: sensor.leaf_charging_status

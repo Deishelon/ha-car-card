@@ -75,8 +75,14 @@
 
     mount("charging", {
       name: "Leaf",
-      hero: { entity: "sensor.leaf_soc" },
-      side: { entity: "sensor.leaf_charge_time", label: "Time left" },
+      hero: {
+        main: "sensor.leaf_soc",
+        extra: [
+          { item: "sensor.leaf_charge_time", label: "Time left" },
+          { item: "sensor.leaf_current", label: "Current", color: "var(--primary-color)" },
+          { item: "sensor.leaf_licence", label: "Hidden", is_visible: false },
+        ],
+      },
       pill: {
         items: [
           { entity: "sensor.leaf_charging_status", color: "var(--success-color)" },
@@ -92,8 +98,13 @@
 
     mount("parked", {
       name: "Leaf",
-      hero: { entity: "sensor.leaf_soc_low", color: "#a15c00" },
-      side: { entity: "sensor.leaf_range", label: "Range" },
+      hero: {
+        main: "sensor.leaf_soc_low",
+        color: "#a15c00",
+        extra: [
+          { item: "sensor.leaf_range", label: "Range" },
+        ],
+      },
       pill: { entity: "sensor.leaf_charging_parked" },
       cells: [
         { entity: "sensor.leaf_licence_bad", label: "Licence left" },
@@ -104,7 +115,7 @@
     mount("literal", {
       name: "Leaf",
       columns: 1,
-      hero: { text: "78", unit: "%", subtext: "Battery" },
+      hero: { main: { text: "78", unit: "%" } },
       pill: { text: "Done", color: "#81c995" },
       cells: [
         { text: "80", unit: "%", subtext: "Limit", visibility: true },
