@@ -194,9 +194,14 @@ function resolveCell(cell, hass, results, path) {
     text = "";
   } else if (missing) {
     text = "unknown";
+  } else if (cell.unit != null) {
+    text = state.state;
+    unit = String(cell.unit);
+  } else if (typeof hass.formatEntityState === "function") {
+    text = hass.formatEntityState(state);
   } else {
     text = state.state;
-    unit = cell.unit != null ? String(cell.unit) : (state.attributes?.unit_of_measurement || "");
+    unit = state.attributes?.unit_of_measurement || "";
   }
   let subtext;
   if (subField === undefined) subtext = "";
@@ -213,7 +218,7 @@ function resolveCell(cell, hass, results, path) {
     subtext: String(subtext),
     color,
     unavailable,
-    numeric: parseNumber(text),
+    numeric: parseNumber(textField == null && state ? state.state : text),
   };
 }
 

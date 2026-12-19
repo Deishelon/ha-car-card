@@ -55,7 +55,7 @@ These keys work on `hero`, `side`, `pill`, and every item in `cells`.
 
 | Option | Meaning |
 | --- | --- |
-| `entity` | State and unit come from this entity when `text` is not set. Also the more-info target. |
+| `entity` | Value comes from this entity when `text` is not set, using Home Assistant's formatted state (the same text as more-info). Also the more-info target. |
 | `label` | Small line. Used when `subtext` is not set. Otherwise the entity friendly name. |
 | `text` | The value. A plain string, or a template. Replaces the entity state. |
 | `subtext` | The small line. A plain string, or a template. Replaces `label`. |
