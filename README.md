@@ -1,10 +1,14 @@
-# car-card
+# HA Car Card
 
 A small Lovelace card for a car. The name and status sit on the top line. The battery is the large number, with extra
 facts beside it. Everything else is a two-column grid.
 
 Each block can read an entity, or you can set the words yourself. `text`, `subtext`, `color`, and `visibility` accept
 either a plain string or a Home Assistant template.
+
+|                            |                            |
+|----------------------------|----------------------------|
+| ![Model 3](assets/m3p.png) | ![Model YL](assets/yl.png) |
 
 ## Install
 
@@ -17,29 +21,29 @@ Settings → Dashboards → Resources → Add:
 
 ```yaml
 type: custom:car-card
-name: Leaf
+name: Car
 hero:
-  main: sensor.leaf_soc
+  main: sensor.car_soc
   extra:
-    - item: sensor.leaf_charge_time
+    - item: sensor.car_charge_time
       label: Time left
-    - item: sensor.leaf_current
+    - item: sensor.car_current
       label: Current
       color: var(--primary-color)
-      is_visible: "{{ is_state('sensor.leaf_charging_status', 'charging') }}"
+      is_visible: "{{ is_state('sensor.car_charging_status', 'charging') }}"
 pill:
   items:
-    - entity: sensor.leaf_charging_status
+    - entity: sensor.car_charging_status
       color: >
-        {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
-    - entity: sensor.leaf_plugged
+        {{ 'var(--success-color)' if is_state('sensor.car_charging_status', 'charging') else 'var(--secondary-text-color)' }}
+    - entity: sensor.car_plugged
       color: var(--primary-color)
 cells:
-  - entity: sensor.leaf_current
+  - entity: sensor.car_current
     label: Current
-  - entity: number.leaf_charge_limit
+  - entity: number.car_charge_limit
     label: Limit
-  - entity: sensor.leaf_licence
+  - entity: sensor.car_licence
     label: Licence left
 ```
 
@@ -98,29 +102,29 @@ updates when the template's entities change.
 
 ```yaml
 type: custom:car-card
-name: Leaf
+name: Car
 hero:
-  main: sensor.leaf_soc
+  main: sensor.car_soc
   color: >
-    {% set soc = states('sensor.leaf_soc') | float(0) %}
+    {% set soc = states('sensor.car_soc') | float(0) %}
     {{ '#a15c00' if soc < 20 else 'var(--primary-color)' }}
   extra:
-    - item: sensor.leaf_charge_time
+    - item: sensor.car_charge_time
       label: Time left
-      is_visible: "{{ is_state('sensor.leaf_charging_status', 'charging') }}"
+      is_visible: "{{ is_state('sensor.car_charging_status', 'charging') }}"
 pill:
   items:
-    - entity: sensor.leaf_charging_status
+    - entity: sensor.car_charging_status
       color: >
-        {{ 'var(--success-color)' if is_state('sensor.leaf_charging_status', 'charging') else 'var(--secondary-text-color)' }}
+        {{ 'var(--success-color)' if is_state('sensor.car_charging_status', 'charging') else 'var(--secondary-text-color)' }}
 cells:
-  - entity: sensor.leaf_current
+  - entity: sensor.car_current
     label: Current
-    visibility: "{{ is_state('binary_sensor.leaf_charging', 'on') }}"
-  - text: "{{ states('sensor.leaf_licence') }}"
+    visibility: "{{ is_state('binary_sensor.car_charging', 'on') }}"
+  - text: "{{ states('sensor.car_licence') }}"
     unit: days
     subtext: Licence left
-    entity: sensor.leaf_licence
+    entity: sensor.car_licence
 ```
 
 `entity` is optional on a template block. Without it, the block is text only and does not open more-info.
