@@ -433,9 +433,11 @@ const STYLES = `
   }
   .extras {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     justify-content: flex-end;
+    align-items: flex-end;
   }
+  .extras .side { flex: 1; min-width: 0; }
   .split.single { grid-template-columns: 1fr; }
   .hero, .side, .tile, .pill {
     font: inherit;
