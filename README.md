@@ -55,7 +55,7 @@ A block with an `entity` opens that entity's more-info dialog when tapped. Set `
 
 `hero` and `pill` can be left out. An empty `cells` list leaves out the grid.
 
-`main` may be the entity id, or an object with the block keys below. `bar` and `max` may sit on `hero` or on that object. `false` hides the bar. The bar is hidden on its own when the value is not a number. `max` is the value that fills the bar. Default `100`.
+`main` may be the entity id, or an object with the block keys below. `label` on `main`, or on `hero` when `main` is an entity id, is a small line above the battery number. `bar` and `max` may sit on `hero` or on that object. `false` hides the bar. The bar is hidden on its own when the value is not a number. `max` is the value that fills the bar. Default `100`.
 
 Each entry in `extra` has:
 

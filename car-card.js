@@ -259,6 +259,7 @@ function mainCell(hero) {
       entity: hero.main,
       text: hero.text,
       unit: hero.unit,
+      label: hero.label,
       color: hero.color,
       visibility: hero.visibility,
       tap_action: hero.tap_action,
@@ -356,7 +357,9 @@ function heroHtml(hero, raw) {
   const showBar = barFlag !== false && hero.numeric != null;
   const barPaint = hero.color ? `background:${esc(hero.color)}` : "";
   const bar = showBar ? `<div class="track"><i style="width:${pct}%;${barPaint}"></i></div>` : "";
-  return `${openTag(hero, "button", "hero")}<div class="num">${valueHtml(hero)}</div>${bar}</button>`;
+  const labelText = main.label != null ? main.label : raw?.label;
+  const label = labelText != null && labelText !== "" ? `<span class="k">${esc(labelText)}</span>` : "";
+  return `${openTag(hero, "button", "hero")}${label}<div class="num">${valueHtml(hero)}</div>${bar}</button>`;
 }
 
 function sideHtml(side) {
@@ -452,6 +455,7 @@ const STYLES = `
   }
   button:not([data-entity]) { cursor: default; }
   .hero { padding: 6px 16px 14px; }
+  .hero .k { display: block; color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
   .hero .num { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
   .hero .v { font-variant-numeric: tabular-nums; }
   .hero .u { font-size: 1rem; font-weight: 600; margin-left: 2px; color: var(--muted); }
