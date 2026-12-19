@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car card preview</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #e8eef2; color: #1c1f26; }
+    body.dark { background: #111318; color: #e8eaed; }
+    header.page {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px 0;
+    }
+    h1 { margin: 0; font-size: 1.05rem; }
+    button.theme {
+      font: inherit;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .wrap { display: flex; gap: 28px; align-items: flex-start; padding: 20px 24px 48px; flex-wrap: wrap; }
+    .cell { width: 390px; }
+    h2 { margin: 0 0 8px; font-size: 0.78rem; color: #5c6570; }
+    body.dark h2 { color: #a8b0b8; }
+    .dark-card {
+      --primary-text-color: #e8eaed;
+      --secondary-text-color: #a8b0b8;
+      --card-background-color: #1c1f26;
+      --ha-card-background: #1c1f26;
+      --divider-color: rgba(255, 255, 255, 0.08);
+      --primary-color: #8ab4f8;
+      --success-color: #81c995;
+      --warning-color: #fdd663;
+    }
+  </style>
+</head>
+<body>
+  <header class="page">
+    <h1>Car card</h1>
+    <button class="theme" type="button" id="theme">Dark</button>
+  </header>
+  <div class="wrap">
+    <div class="cell"><h2>Charging</h2><div id="charging"></div></div>
+    <div class="cell"><h2>Parked</h2><div id="parked"></div></div>
+    <div class="cell dark-card"><h2>Literal text, one column</h2><div id="literal"></div></div>
+  </div>
+  <script type="module">
+    import "./car-card.js";
+
+    const states = {
+      "sensor.leaf_soc": { state: "78", attributes: { unit_of_measurement: "%", friendly_name: "Battery" } },
+      "sensor.leaf_charge_time": { state: "1 h 24 min", attributes: { friendly_name: "Charge time" } },
+      "sensor.leaf_charging_status": { state: "Charging", attributes: { friendly_name: "Charging status" } },
+      "sensor.leaf_current": { state: "16", attributes: { unit_of_measurement: "A" } },
+      "number.leaf_charge_limit": { state: "80", attributes: { unit_of_measurement: "%" } },
+      "sensor.leaf_licence": { state: "142", attributes: { unit_of_measurement: "days" } },
+      "sensor.leaf_soc_low": { state: "41", attributes: { unit_of_measurement: "%" } },
+      "sensor.leaf_charging_parked": { state: "Parked", attributes: {} },
+      "sensor.leaf_range": { state: "168", attributes: { unit_of_measurement: "km" } },
+      "sensor.leaf_licence_bad": { state: "unavailable", attributes: {} },
+    };
+    const hass = { states, connection: null };
+
+    function mount(id, config, host) {
+      const card = document.createElement("car-card");
+      card.setConfig(config);
+      card.hass = hass;
+      (host || document.getElementById(id)).appendChild(card);
+      return card;
+    }
+
+    mount("charging", {
+      name: "Leaf",
+      hero: { entity: "sensor.leaf_soc" },
+      side: { entity: "sensor.leaf_charge_time", label: "Time left" },
+      pill: { entity: "sensor.leaf_charging_status", color: "var(--success-color)" },
+      cells: [
+        { entity: "sensor.leaf_current", label: "Current" },
+        { entity: "number.leaf_charge_limit", label: "Limit" },
+        { entity: "sensor.leaf_licence", label: "Licence left" },
+      ],
+    });
+
+    mount("parked", {
+      name: "Leaf",
+      hero: { entity: "sensor.leaf_soc_low", color: "#a15c00" },
+      side: { entity: "sensor.leaf_range", label: "Range" },
+      pill: { entity: "sensor.leaf_charging_parked" },
+      cells: [
+        { entity: "sensor.leaf_licence_bad", label: "Licence left" },
+        { text: "Home", subtext: "Location", color: "#1b7a3a" },
+      ],
+    });
+
+    mount("literal", {
+      name: "Leaf",
+      columns: 1,
+      hero: { text: "78", unit: "%", subtext: "Battery" },
+      pill: { text: "Done", color: "#81c995" },
+      cells: [
+        { text: "80", unit: "%", subtext: "Limit", visibility: true },
+        { text: "hidden", subtext: "Nope", visibility: false },
+      ],
+    }, document.querySelector("#literal"));
+
+    document.getElementById("theme").addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      document.getElementById("charging").classList.toggle("dark-card");
+      document.getElementById("parked").classList.toggle("dark-card");
+      document.getElementById("theme").textContent = document.body.classList.contains("dark") ? "Light" : "Dark";
+    });
+  </script>
+</body>
+</html>
