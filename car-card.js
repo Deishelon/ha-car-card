@@ -348,6 +348,12 @@ function pillHtml(pill) {
   return `${openTag(pill, "button", "pill")}<span class="dot"${style}></span><span${style}>${esc(pill.label)}</span></button>`;
 }
 
+function barHeight(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 6;
+  return Math.min(24, Math.max(1, Math.round(n)));
+}
+
 function heroHtml(hero, raw) {
   const main = raw?.main && typeof raw.main === "object" ? raw.main : {};
   const max = Number(main.max != null ? main.max : raw?.max);
@@ -356,7 +362,8 @@ function heroHtml(hero, raw) {
   const barFlag = main.bar != null ? main.bar : raw?.bar;
   const showBar = barFlag !== false && hero.numeric != null;
   const barPaint = hero.color ? `background:${esc(hero.color)}` : "";
-  const bar = showBar ? `<div class="track"><i style="width:${pct}%;${barPaint}"></i></div>` : "";
+  const height = barHeight(main.bar_height != null ? main.bar_height : raw?.bar_height);
+  const bar = showBar ? `<div class="track" style="height:${height}px"><i style="width:${pct}%;${barPaint}"></i></div>` : "";
   const labelText = main.label != null ? main.label : raw?.label;
   const label = labelText != null && labelText !== "" ? `<span class="k">${esc(labelText)}</span>` : "";
   return `${openTag(hero, "button", "hero")}${label}<div class="num">${valueHtml(hero)}</div>${bar}</button>`;
@@ -461,7 +468,7 @@ const STYLES = `
   .hero .u { font-size: 1rem; font-weight: 600; margin-left: 2px; color: var(--muted); }
   .track {
     margin-top: 10px;
-    height: 3px;
+    height: 6px;
     border-radius: 99px;
     background: var(--line);
     overflow: hidden;
